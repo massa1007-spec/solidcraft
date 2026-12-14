@@ -60,5 +60,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $files = Get-ChildItem dist/release -File | Where-Object { $_.Name -match '\.(msi|zip)$' -and $_.Name -notmatch 'policy-templates' } | ForEach-Object { $_.FullName }
+          $files = Get-ChildItem dist/release -File | Where-Object { $_.Name -match '\.(msi|zip)$' -and $_.Name -notmatch 'policy-templates|pdb' } | ForEach-Object { $_.FullName }
           gh release create $env:MASSA_TAG $files --target $env:GITHUB_SHA --title "SolidCraft massa $env:SOLIDCRAFT_VERSION" --notes "SOLIDWORKS-style build of this fork. Install the .msi." --prerelease
