@@ -3463,6 +3463,10 @@ impl SolveApp {
             shortcut_box::open(self, None);
             return;
         }
+        if id == "ui.quick_menu" {
+            self.menu.quick.requested = true;
+            return;
+        }
         timeline::stop_playback(self);
         // A file is loading: the design waits for it.
         if self.file_load_holds() || self.file_picker.is_some() {

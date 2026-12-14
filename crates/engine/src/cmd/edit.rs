@@ -63,6 +63,14 @@ pub static COMMANDS: &[CommandSpec] = &[
         .contract(&PALETTE_CONTRACT)
         .output(crate::schema::output_schema_for::<crate::schema::edit::PaletteResult>)
         .params("Open command search in the app. Headless calls are refused without changing the design"),
+    CommandSpec::new("ui.quick_menu", "Shortcut Menu", crate::checked!("ui.quick_menu", quick_menu))
+        .icon("list")
+        .key("Shift+S")
+        .noundo()
+        .doc_only()
+        .contract(&QUICK_MENU_CONTRACT)
+        .output(crate::schema::output_schema_for::<crate::schema::edit::QuickMenuResult>)
+        .params("Open the quick menu at the pointer in the app: the commands that take the selection, else the tools of the part of the application in use. Headless calls are refused without changing the design"),
     CommandSpec::new("ui.toggle_visibility", "Show/Hide Selection", crate::checked!("ui.toggle_visibility", toggle_visibility))
         .icon("eye")
         .key("V")
@@ -450,6 +458,14 @@ const PALETTE_CONTRACT: crate::schema::TypedContract<crate::schema::edit::Palett
 /// in Preferences › Shortcuts like any other command's.
 fn palette(_s: &mut Session, _p: &Value) -> Result<Value> {
     Err(EngineError::Other("ui.palette opens command search in the app; there is no search box in a headless session".into()))
+}
+
+const QUICK_MENU_CONTRACT: crate::schema::TypedContract<crate::schema::edit::QuickMenuParams> = crate::schema::TypedContract::new();
+
+/// The quick menu (#5501) is the app's, at its pointer: it opens in `SolveApp::start`, and its key
+/// can be moved in Preferences › Shortcuts or by a keyboard profile.
+fn quick_menu(_s: &mut Session, _p: &Value) -> Result<Value> {
+    Err(EngineError::Other("ui.quick_menu opens a menu at the app's pointer; there is no pointer in a headless session".into()))
 }
 
 const TOGGLE_VISIBILITY_CONTRACT: crate::schema::TypedContract<crate::schema::edit::ToggleVisibilityParams> = crate::schema::TypedContract::new();

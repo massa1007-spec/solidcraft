@@ -50,6 +50,15 @@ pub struct PaletteParams {}
 #[derive(Debug, Serialize, JsonSchema)]
 pub struct PaletteResult {}
 
+/// The quick menu is UI-owned and takes no parameters.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[schemars(deny_unknown_fields)]
+pub struct QuickMenuParams {}
+
+/// Headless sessions refuse to open the quick menu and produce no result.
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct QuickMenuResult {}
+
 /// `ui.toggle_visibility` takes nothing: it acts on the app's selection.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[schemars(deny_unknown_fields)]

@@ -19,8 +19,8 @@ use crate::SolveApp;
 use crate::context_menu::Target;
 use crate::ui_kit::Item;
 
-/// Opens the quick menu at the cursor, while no command is bound to it (a binding the person made
-/// wins).
+/// The quick menu's default key: the `ui.quick_menu` command's (a keyboard profile or the
+/// person's own binding can move it).
 pub const KEY: &str = "Shift+S";
 /// How far the pointer may move away from the open menu before it closes, in points.
 pub(crate) const LEAVE: f32 = 60.0;
@@ -40,6 +40,8 @@ pub struct Watch {
     click: Option<(Pos2, f64)>,
     /// A selection made by a click: the menu opens at this point at this time.
     due: Option<(Pos2, f64)>,
+    /// `ui.quick_menu` ran (its key, or a script): the menu opens at the pointer next frame.
+    pub(crate) requested: bool,
 }
 
 /// The commands that take the session's selection, in toolbar order: constraints with the
@@ -82,6 +84,9 @@ pub(crate) fn left(rect: Rect, pointer: Option<Pos2>) -> bool {
 /// selecting click (with the preference on) and closes it when the selection changes.
 pub(crate) fn watch(app: &mut SolveApp, ctx: &egui::Context) {
     let (pressed, released, pos, now) = ctx.input(|i| (i.pointer.primary_pressed(), i.pointer.primary_released(), i.pointer.latest_pos(), i.time));
+    if std::mem::take(&mut app.menu.quick.requested) {
+        open(app, pos.unwrap_or(ctx.content_rect().center()));
+    }
     if pressed {
         app.menu.quick.press = pos.filter(|_| app.viewport.mouse.is_some());
     }

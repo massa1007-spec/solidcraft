@@ -2,6 +2,8 @@
   "label": "SolidWorks",
   "provenance": "Written for SolidCraft. The keys are the defaults listed in Dassault Systèmes' public SOLIDWORKS blog posts on keyboard shortcuts.",
   "keys": {
+    "ui.palette": "Shift+S",
+    "ui.quick_menu": "S",
     "view.fit": "F"
   }
 }
