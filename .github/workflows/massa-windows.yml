@@ -1,0 +1,64 @@
+# massa1007-spec's own build: the Windows x64 installer (.msi) of this fork, on GitHub's free
+# Windows runner. Each run publishes the .msi as a GitHub release named massa-<run number>, so any
+# PC can download and install it.
+#
+# The version is <Cargo.toml version>-test+massa.<run number>: SolidCraft treats a "-test" build as
+# a development build, so the in-app updater never offers to replace it with an official release.
+name: Massa Windows build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**/*.md", "tests/**"]
+
+concurrency:
+  group: massa-windows
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    if: github.repository == 'massa1007-spec/solidcraft'
+    runs-on: windows-latest
+    timeout-minutes: 340
+    env:
+      CARGO_TARGET_DIR: D:\target
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.99.1
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: massa-windows-x64
+          workspaces: ". -> D:\\target"
+      - name: Version
+        shell: pwsh
+        run: |
+          $base = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          "SOLIDCRAFT_VERSION=$base-test+massa.${{ github.run_number }}" | Out-File -Append $env:GITHUB_ENV
+          "MASSA_TAG=massa-${{ github.run_number }}" | Out-File -Append $env:GITHUB_ENV
+      - name: Install WiX
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          wix extension add -g WixToolset.UI.wixext/5.0.2 WixToolset.Util.wixext/5.0.2
+      - name: Build and package (msi, portable zip)
+        shell: pwsh
+        run: ./packaging/windows/package.ps1 -Arch x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: solidcraft-massa-windows-x64
+          path: dist/release/*
+          retention-days: 14
+      - name: Publish as a release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = Get-ChildItem dist/release -File | Where-Object { $_.Name -match '\.(msi|zip)$' -and $_.Name -notmatch 'policy-templates' } | ForEach-Object { $_.FullName }
+          gh release create $env:MASSA_TAG $files --target $env:GITHUB_SHA --title "SolidCraft massa $env:SOLIDCRAFT_VERSION" --notes "SOLIDWORKS-style build of this fork. Install the .msi." --prerelease
