@@ -235,6 +235,13 @@ pub(crate) fn run(app: &mut SolveApp, item: &Item, p: &Value, bodies: &[String],
                 crate::edit_in_place::open(app, component, path);
             }
         }
+        "ui.openPart" => {
+            let Some(component) = id_of(p, "component") else { return true };
+            if app.run("component.save_part", json!({ "component": component })).is_ok() {
+                let open = Item::action("ui.openLinkedDesign", "Open Linked Design", "open");
+                return run(app, &open, &json!({ "component": component }), bodies, at);
+            }
+        }
         "ui.openLinkedDesign" => {
             let Some(component) = id_of(p, "component") else { return true };
             let links = match app.session.execute("component.links", &json!({})) {

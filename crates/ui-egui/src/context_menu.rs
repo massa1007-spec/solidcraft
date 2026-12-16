@@ -2335,6 +2335,15 @@ fn component_items(app: &SolveApp, id: u64, occurrence: Option<u64>) -> Vec<Item
         // A component a linked design gave is changed in that design: this opens it.
         v.push(act("ui.openLinkedDesign", "Open Linked Design", "open").with(json!({ "component": keeper })));
     }
+    // SOLIDWORKS-style "Open Part" on a part kept inside the design: it becomes a part file
+    // beside the design (`component.save_part`, no dialog), then opens in a tab of its own.
+    if id != 0
+        && doc.links.get(&id).is_none()
+        && doc.link_keeping_component(id).is_none()
+        && doc.components.iter().any(|c| c.id == id && c.parent == 0)
+    {
+        v.push(act("ui.openPart", "Open Part", "open").with(json!({ "component": id })).off_because(app.session.extract_refusal(id)));
+    }
     if edits {
         v.push(activate);
     }
